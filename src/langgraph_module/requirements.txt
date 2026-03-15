@@ -1,0 +1,12 @@
+# LangGraph Module Requirements
+
+# Core dependencies
+langgraph>=0.0.20
+langchain>=0.1.0
+langchain-core>=0.1.0
+
+# LLM integration
+litellm>=1.0.0
+
+# Optional but recommended
+langchain-community>=0.0.10

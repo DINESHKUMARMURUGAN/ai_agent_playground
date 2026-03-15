@@ -1,0 +1,16 @@
+# Local LLM Server Requirements
+vllm==0.6.3.post1
+torch>=2.1.0
+transformers>=4.45.2
+fastapi>=0.104.0
+uvicorn>=0.24.0
+huggingface_hub>=0.16.0
+
+# Client dependencies (also needed for router)
+aiohttp>=3.8.0
+httpx>=0.25.0
+pydantic>=2.0.0
+
+# Optional development dependencies
+# pytest>=7.0.0
+# pytest-asyncio>=0.21.0

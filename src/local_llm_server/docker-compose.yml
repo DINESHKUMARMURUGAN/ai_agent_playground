@@ -1,0 +1,120 @@
+version: '3.8'
+
+services:
+  # Primary small model server (Phi-3.5 Mini)
+  llm-server-phi3:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-agent-phi3
+    ports:
+      - "8001:8000"
+    environment:
+      - HF_HOME=/workspace/model_cache
+    volumes:
+      - ./model_cache:/workspace/model_cache
+    command: 
+      - --model
+      - microsoft/Phi-3.5-mini-instruct
+      - --max-model-len
+      - "4096"
+      - --gpu-memory-utilization
+      - "0.25"
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Secondary small model server (TinyLlama)
+  llm-server-tinyllama:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-agent-tinyllama
+    ports:
+      - "8002:8000"
+    environment:
+      - HF_HOME=/workspace/model_cache
+    volumes:
+      - ./model_cache:/workspace/model_cache
+    command:
+      - --model
+      - TinyLlama/TinyLlama-1.1B-Chat-v1.0
+      - --max-model-len
+      - "2048"
+      - --gpu-memory-utilization
+      - "0.15"
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Tertiary model server (Qwen2.5 0.5B)
+  llm-server-qwen:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-agent-qwen
+    ports:
+      - "8003:8000"
+    environment:
+      - HF_HOME=/workspace/model_cache
+    volumes:
+      - ./model_cache:/workspace/model_cache
+    command:
+      - --model
+      - Qwen/Qwen2.5-0.5B-Instruct
+      - --max-model-len
+      - "2048"
+      - --gpu-memory-utilization
+      - "0.9"
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Load balancer and router
+  llm-router:
+    build:
+      context: .
+      dockerfile: Dockerfile.router
+    container_name: ai-agent-router
+    ports:
+      - "8000:8000"
+    environment:
+      - PHI3_URL=http://llm-server-phi3:8000
+      - TINYLLAMA_URL=http://llm-server-tinyllama:8000
+      - QWEN_URL=http://llm-server-qwen:8000
+    depends_on:
+      - llm-server-phi3
+      - llm-server-tinyllama
+      - llm-server-qwen
+    restart: unless-stopped
+
+volumes:
+  model_cache:
+    driver: local

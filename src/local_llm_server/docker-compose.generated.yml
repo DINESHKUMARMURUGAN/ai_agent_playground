@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  llm-server-phi3:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-agent-phi3
+    ports:
+      - "8001:8000"
+    environment:
+      - MODEL_NAME=microsoft/Phi-3.5-mini-instruct
+      - MODEL_ALIAS=phi3-mini
+      - MAX_MODEL_LEN=4096
+      - GPU_MEMORY_UTILIZATION=0.3
+      - TENSOR_PARALLEL_SIZE=1
+    volumes:
+      - ./model_cache:/app/model_cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  llm-server-tinyllama:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-agent-tinyllama
+    ports:
+      - "8002:8000"
+    environment:
+      - MODEL_NAME=TinyLlama/TinyLlama-1.1B-Chat-v1.0
+      - MODEL_ALIAS=tinyllama
+      - MAX_MODEL_LEN=2048
+      - GPU_MEMORY_UTILIZATION=0.2
+      - TENSOR_PARALLEL_SIZE=1
+    volumes:
+      - ./model_cache:/app/model_cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  llm-server-qwen:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-agent-qwen
+    ports:
+      - "8003:8000"
+    environment:
+      - MODEL_NAME=Qwen/Qwen2.5-0.5B-Instruct
+      - MODEL_ALIAS=qwen-0.5b
+      - MAX_MODEL_LEN=2048
+      - GPU_MEMORY_UTILIZATION=0.2
+      - TENSOR_PARALLEL_SIZE=1
+    volumes:
+      - ./model_cache:/app/model_cache
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  llm-router:
+    build:
+      context: .
+      dockerfile: Dockerfile.router
+    container_name: ai-agent-router
+    ports:
+      - "8000:8000"
+    environment:
+      - PHI3_URL=http://llm-server-phi3:8000
+      - TINYLLAMA_URL=http://llm-server-tinyllama:8000
+      - QWEN_URL=http://llm-server-qwen:8000
+    depends_on:
+      - llm-server-phi3
+      - llm-server-tinyllama
+      - llm-server-qwen
+    restart: unless-stopped
+
+volumes:
+  model_cache:
+    driver: local

@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # Single lightweight model for testing (CPU-only)
+  llm-server-tinyllama:
+    image: python:3.11-slim
+    container_name: ai-agent-tinyllama-test
+    working_dir: /app
+    ports:
+      - "8001:8000"
+    environment:
+      - MODEL_NAME=TinyLlama/TinyLlama-1.1B-Chat-v1.0
+      - MODEL_ALIAS=tinyllama
+      - MAX_MODEL_LEN=512
+      - HF_HOME=/app/model_cache
+    volumes:
+      - ./:/app
+      - ./model_cache:/app/model_cache
+    command: >
+      bash -c "
+        pip install --no-cache-dir fastapi uvicorn transformers torch --index-url https://download.pytorch.org/whl/cpu &&
+        python test_server.py
+      "
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  model_cache:
+    driver: local

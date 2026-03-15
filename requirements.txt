@@ -1,0 +1,38 @@
+# AI Agent Playground Requirements
+# This file contains all dependencies for the entire project
+
+# LiteLLM Module dependencies (remote APIs)
+litellm>=1.82.1
+python-dotenv>=0.19.0
+aiohttp>=3.8.0
+pydantic>=2.0.0
+
+# Local LLM Server dependencies (for client)
+httpx>=0.25.0
+
+# LangGraph Module dependencies
+langgraph>=1.1.2
+langchain>=1.2.12
+langchain-core>=1.2.19
+langchain-openai>=1.1.11
+langgraph-checkpoint>=4.0.1
+langgraph-prebuilt>=1.0.8
+
+# Web search tools
+ddgs>=9.11.4
+requests>=2.27.0
+beautifulsoup4>=4.9.0
+
+# Streamlit web interface
+streamlit>=1.55.0
+
+# Development and testing
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+
+# Optional: Jupyter for interactive development
+# jupyter>=1.0.0
+# ipykernel>=6.0.0
+
+# Note: vLLM server dependencies are installed in Docker containers
+# See src/local_llm_server/requirements.txt for server-specific deps
